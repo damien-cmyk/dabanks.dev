@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=ad276c34";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=63604ff7";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -565,7 +565,7 @@ $("try").addEventListener("click", () => {
   new ResizeObserver(() => mark(who)).observe(list);
   new IntersectionObserver(([e]) => { near = e.isIntersecting; if (cards.length) lend(); }, { threshold: 0.3 }).observe(stage);
 
-  // a third of the stage per card, and a little give inside it
+  // no hover: a click brings a card forward, a finger drags the deck
   let hold = null, slid = false;
   const last = () => cards.length - 1;
   deck.addEventListener("pointermove", (e) => {
@@ -575,12 +575,7 @@ $("try").addEventListener("click", () => {
       goal = Math.max(-0.3, Math.min(last() + 0.3, hold.at + d / 220));
       return go();
     }
-    if (e.pointerType !== "mouse") return;
-    const b = deck.getBoundingClientRect(), u = Math.max(0, Math.min(0.999, (e.clientX - b.left) / b.width)) * cards.length, i = Math.floor(u);
-    goal = i + (u - i - 0.5) * 0.3;
-    go();
   });
-  deck.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !hold) { goal = 1; go(); } });
   deck.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { hold = { x: e.clientX, at: goal }; slid = false; } });
   for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => {
     if (!hold) return;
@@ -588,7 +583,13 @@ $("try").addEventListener("click", () => {
     goal = Math.max(0, Math.min(last(), Math.round(goal)));
     go();
   });
-  deck.addEventListener("click", (e) => { if (slid) { e.preventDefault(); slid = false; } });
+  // a card on the side comes to the front first, the one in front opens its post
+  deck.addEventListener("click", (e) => {
+    const i = cards.findIndex((c) => c.node.contains(e.target));
+    if (slid || (i >= 0 && i !== front)) e.preventDefault();
+    if (!slid && i >= 0 && i !== front) { goal = i; go(); }
+    slid = false;
+  });
 }
 
 // ---------- mcp: one conversation, and the plug it depends on ----------
