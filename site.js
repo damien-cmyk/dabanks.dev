@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=a35b8f68";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=b5c65173";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -794,7 +794,7 @@ paintRecent();
 phase("idle");
 document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && !document.hidden) demo(); }, 1100));
 
-// The Mac App Store badge: Apple's lookup says whether the app is published yet; until it is, the badge waits, faded.
+// The Mac App Store button: Apple's lookup says whether the app is published yet; until it is, it says "Coming soon".
 {
   const store = document.getElementById("store");
   if (store) {
@@ -804,6 +804,7 @@ document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && 
       const app = r?.results?.[0];
       if (!app) return;
       store.classList.remove("soon");
+      store.removeAttribute("aria-disabled");
       store.href = app.trackViewUrl || store.href;
     };
     const s = document.createElement("script");
