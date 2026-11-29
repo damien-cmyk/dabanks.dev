@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=63604ff7";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=a35b8f68";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -793,3 +793,22 @@ paintGrid();
 paintRecent();
 phase("idle");
 document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && !document.hidden) demo(); }, 1100));
+
+// The Mac App Store badge: Apple's lookup says whether the app is published yet; until it is, the badge waits, faded.
+{
+  const store = document.getElementById("store");
+  if (store) {
+    const back = `dabanksStore${Date.now()}`;
+    window[back] = (r) => {
+      delete window[back];
+      const app = r?.results?.[0];
+      if (!app) return;
+      store.classList.remove("soon");
+      store.href = app.trackViewUrl || store.href;
+    };
+    const s = document.createElement("script");
+    s.src = `https://itunes.apple.com/lookup?id=6840568569&entity=macSoftware&callback=${back}`;
+    s.onerror = () => delete window[back];
+    document.head.append(s);
+  }
+}

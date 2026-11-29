@@ -91,7 +91,18 @@ main { display: grid; gap: 12px; padding: 12px clamp(8px, 1.4vw, 20px); }
 .hero { position: absolute; inset: 0 0 auto; height: var(--head); display: grid; align-content: center; justify-items: center; gap: 24px; text-align: center; padding: 48px 24px 0; }
 h1 { font-size: clamp(42px, 5.4vw, 84px); line-height: 1; text-wrap: balance; }
 .hero p { max-width: 48ch; font-size: 18px; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
-.acts { display: flex; gap: 8px; }
+.acts { display: flex; gap: 8px; align-items: center; }
+/* Apple's own badge: faded with "coming soon" until the app is published, then a link to its page */
+.store { position: relative; display: inline-flex; align-items: center; margin-right: 6px; transition: opacity 0.15s; }
+.store img { display: block; height: 44px; width: auto; }
+.store:hover { opacity: 0.85; }
+.store span { display: none; }
+.store.soon { pointer-events: none; }
+.store.soon img { opacity: 0.45; }
+.store.soon span {
+  display: block; position: absolute; left: 50%; top: 100%; margin-top: 6px; translate: -50% 0; white-space: nowrap;
+  font-size: 12px; color: var(--ink-3);
+}
 .hero .hint { font-size: 14px; color: var(--ink-3); margin-top: -6px; }
 .coarse { display: none; }
 .s { position: relative; overflow: hidden; border-radius: 12px; background: var(--tray); }
