@@ -89,7 +89,7 @@ main { display: grid; gap: 12px; padding: 12px clamp(8px, 1.4vw, 20px); }
 .tray { border-radius: 26px; background: var(--tray); padding: 8px; max-width: 1040px; margin: 0 auto; }
 
 /* ---------- hero: the panel is a screen you can capture ---------- */
-.desk { position: relative; container-type: inline-size; padding: 0; --head: clamp(560px, calc(100svh - 17vw - 24px), 720px); height: calc(var(--head) + 17vw); cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.desk { position: relative; container-type: inline-size; padding: 0; --head: clamp(560px, calc(100svh - 15vw - 24px), 720px); height: calc(var(--head) + 15vw); cursor: crosshair; user-select: none; -webkit-user-select: none; }
 .hero { position: absolute; inset: 0 0 auto; height: var(--head); display: grid; align-content: center; justify-items: center; gap: 24px; text-align: center; padding: 76px 24px 0; }
 h1 { font-size: clamp(42px, 5.4vw, 84px); line-height: 1; text-wrap: balance; }
 .hero p { max-width: 48ch; font-size: 18px; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
@@ -128,15 +128,16 @@ span.face { display: grid; place-items: center; font-size: 10px; }
 .desk .by { padding: 9px 4px 0; cursor: pointer; width: fit-content; max-width: 100%; }
 .desk > .ref { width: 15.2%; transition: translate 0.5s var(--glide); }
 .desk > .ref:hover { translate: 0 -10px; }
+@media (min-width: 721px) { .desk > .ref .by { display: none; } }
 /* every screen reaches past the bottom edge, cropped to fill */
-@media (min-width: 721px) { .desk > .ref .s { height: 24cqw; aspect-ratio: auto !important; } }
-/* six in a row, tops staggered; the three others only show on phones */
-.desk > [data-ref="cdf0ff39"] { left: 1.4%; top: calc(var(--head) + 1.2cqw); }
-.desk > [data-ref="0ab5ac08"] { left: 17.8%; top: calc(var(--head) + 5cqw); }
-.desk > [data-ref="5c3268de"] { left: 34.2%; top: calc(var(--head) + 3cqw); }
-.desk > [data-ref="2ef4ffd8"] { left: 50.6%; top: calc(var(--head) + 6.5cqw); }
-.desk > [data-ref="fe6be0ce"] { left: 67%; top: calc(var(--head) + 3.8cqw); }
-.desk > [data-ref="849ea934"] { left: 83.4%; top: calc(var(--head) + 0.5cqw); }
+/* six in a row, whole and at their own shape, each running a little past the panel's bottom edge;
+   their heights make the stagger. The three others only show on phones. */
+.desk > [data-ref="cdf0ff39"] { left: 1.4%; top: auto; bottom: -1.5cqw; }
+.desk > [data-ref="0ab5ac08"] { left: 17.8%; top: auto; bottom: -3cqw; }
+.desk > [data-ref="5c3268de"] { left: 34.2%; top: auto; bottom: -1cqw; }
+.desk > [data-ref="2ef4ffd8"] { left: 50.6%; top: auto; bottom: -2.5cqw; }
+.desk > [data-ref="fe6be0ce"] { left: 67%; top: auto; bottom: -0.6cqw; }
+.desk > [data-ref="849ea934"] { left: 83.4%; top: auto; bottom: -2cqw; }
 .desk > :is([data-ref="d8161c08"], [data-ref="4b57722e"], [data-ref="8594c7ae"]) { display: none; }
 .sel { position: absolute; z-index: 5; border: 1px solid #fff; outline: 1px solid rgb(0 0 0 / 0.55); background: rgb(0 0 0 / 0.14); pointer-events: none; }
 .sel span { position: absolute; left: 100%; top: 100%; margin: 6px 0 0 6px; padding: 2px 7px; border-radius: 6px; background: #000; color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -436,7 +437,7 @@ button.tag:hover, button.tag.on { background: var(--rule); }
 }
 @media (max-width: 720px) {
   .desk { height: auto; padding: 0 12px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; cursor: default; user-select: auto; -webkit-user-select: auto; }
-  .desk > .ref { position: relative; left: 0 !important; top: 0 !important; width: 100% !important; grid-column: 1 / -1; }
+  .desk > .ref { position: relative; left: 0 !important; top: 0 !important; bottom: auto !important; width: 100% !important; grid-column: 1 / -1; }
   .desk > :is([data-ref="0ab5ac08"], [data-ref="2ef4ffd8"], [data-ref="4b57722e"], [data-ref="8594c7ae"]) { grid-column: auto; }
   .topbar { position: static; grid-column: 1 / -1; order: -2; height: auto; padding: 52px 4px 0; }
   .links { display: none; }
