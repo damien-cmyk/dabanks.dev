@@ -1,9 +1,11 @@
 @font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Hedvig Letters Serif"; src: url("fonts/HedvigLettersSerif-Latin.woff2") format("woff2"); font-weight: 400; font-display: swap; } /* titles; SIL OFL, fonts/OFL-HedvigLetters.txt */
 
 :root {
   --ground: #eeeeeb; --panel: #fdfdfb; --tray: #f1f1ee; --win: #ffffff; --key: #ffffff; --key-edge: #e6e6e2; --ink: #17181a; --ink-2: #63646a; --ink-3: #747579; --rule: #e6e6e2;
   --lift: 0 0 0 1px rgb(0 0 0 / 0.05), 0 18px 40px -12px rgb(0 0 0 / 0.16);
   --sans: "Geist", -apple-system, system-ui, sans-serif;
+  --serif: "Hedvig Letters Serif", "New York", Georgia, serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --glide: linear(0, 0.06 4%, 0.24 10%, 0.63 21%, 0.86 30%, 0.98 39%, 1.025 48%, 1.02 60%, 1.004 78%, 1);
   color-scheme: light dark;
@@ -26,7 +28,7 @@ a { color: inherit; text-underline-offset: 3px; }
 ::selection { background: var(--ink); color: var(--panel); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .mark { fill: currentColor; flex: none; }
-h1, h2 { letter-spacing: -0.05em; }
+h1, h2 { font-family: var(--serif); letter-spacing: -0.025em; }
 h1 span, h2 span { display: block; text-wrap: balance; color: var(--ink-3); }
 h2 { font-size: clamp(32px, 3.4vw, 50px); line-height: 1.04; text-wrap: balance; }
 
