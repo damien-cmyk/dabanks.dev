@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=3416e01b";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=2a7aa8da";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -811,5 +811,30 @@ document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && 
     s.src = `https://itunes.apple.com/lookup?id=6840568569&entity=macSoftware&callback=${back}`;
     s.onerror = () => delete window[back];
     document.head.append(s);
+  }
+}
+
+// Ribbon, the little character in the notch: its eyes follow the cursor (sideways first), and it blinks.
+{
+  const ribbon = document.getElementById("ribbon"), eyes = document.getElementById("ribbon-eyes");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  if (ribbon && eyes) {
+    addEventListener("pointermove", (e) => {
+      if (still.matches) return;
+      const r = ribbon.getBoundingClientRect();
+      let x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 380));
+      let y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 700));
+      const len = Math.hypot(x, y);
+      if (len > 1) { x /= len; y /= len; }
+      eyes.style.transform = `translate(${(x * 1.8).toFixed(2)}px, ${(y * 1.3).toFixed(2)}px)`;
+    }, { passive: true });
+    const blink = () => {
+      if (!still.matches && !document.hidden) {
+        ribbon.classList.add("blink");
+        setTimeout(() => ribbon.classList.remove("blink"), 120);
+      }
+      setTimeout(blink, 2800 + Math.random() * 3700);
+    };
+    setTimeout(blink, 2000);
   }
 }
