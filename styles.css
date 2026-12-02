@@ -53,6 +53,24 @@ h2 { font-size: clamp(32px, 3.4vw, 50px); line-height: 1.04; text-wrap: balance;
 .ribbon .eye { fill: #000; transform-box: fill-box; transform-origin: center; transition: transform 0.07s ease-out; }
 .ribbon .eyes { transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1); }
 .ribbon.blink .eye { transform: scaleY(0.14); }
+
+/* ---------- Meet Ribbon: a big notch at the top of the panel, Ribbon inside, and its switch ---------- */
+.panel-x.meet { position: relative; padding-top: 0; text-align: center; }
+.meet-notch {
+  display: grid; place-items: center; width: min(340px, 70%); height: 150px; margin: 0 auto clamp(40px, 5vw, 64px);
+  border-radius: 0 0 56px 56px; background: #000; color: #fff;
+  transition: width 0.5s var(--ease), height 0.5s var(--ease);
+}
+.meet-notch .ribbon { width: 92px; height: 92px; margin-top: 10px; transition: opacity 0.3s, scale 0.4s var(--ease); }
+.meet.off .meet-notch { width: min(200px, 46%); height: 64px; }
+.meet.off .meet-notch .ribbon { opacity: 0; scale: 0.6; }
+.meet-switch { display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 15px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.meet-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.meet-switch i { position: relative; width: 38px; height: 22px; border-radius: 11px; background: var(--rule); transition: background 0.2s; }
+.meet-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: translate 0.25s var(--ease); }
+.meet-switch input:checked + i { background: var(--ink); }
+.meet-switch input:checked + i::after { translate: 16px 0; background: var(--panel); }
+.meet-switch input:focus-visible + i { outline: 2px solid var(--ink); outline-offset: 2px; }
 .ear.right { color: #a0a0a0; }
 [data-phase="idle"] .ear b { display: none; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: #33d966; }
