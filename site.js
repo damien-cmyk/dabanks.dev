@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=7fbafc89";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=2c5dfde3";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -819,12 +819,46 @@ document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && 
 {
   const ribbons = [...document.querySelectorAll(".ribbon")];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // the eyes grow round as the cursor comes close, and thin out as it goes away
+  const eyesOf = new Map(ribbons.map((ribbon) => [ribbon, {
+    near: 0, target: 0,
+    eyes: [...ribbon.querySelectorAll(".eye")].map((el) => {
+      const w = +el.getAttribute("width"), h = +el.getAttribute("height");
+      return { el, w, h, cx: +el.getAttribute("x") + w / 2, cy: +el.getAttribute("y") + h / 2 };
+    }),
+  }]));
+  const draw = (state) => {
+    const t = state.near;
+    for (const e of state.eyes) {
+      const w = e.w * (0.8 + 1.1 * t), h = e.h * (0.85 + 0.35 * t);
+      e.el.setAttribute("width", w.toFixed(2));
+      e.el.setAttribute("height", h.toFixed(2));
+      e.el.setAttribute("x", (e.cx - w / 2).toFixed(2));
+      e.el.setAttribute("y", (e.cy - h / 2).toFixed(2));
+      e.el.setAttribute("rx", (w / 2).toFixed(2));
+    }
+  };
+  let easing = false;
+  const ease = () => {
+    let moving = false;
+    for (const state of eyesOf.values()) {
+      const d = state.target - state.near;
+      if (Math.abs(d) > 0.004) { state.near += d * 0.16; moving = true; } else state.near = state.target;
+      draw(state);
+    }
+    easing = moving;
+    if (moving) requestAnimationFrame(ease);
+  };
+  for (const state of eyesOf.values()) draw(state);
   if (ribbons.length) {
     addEventListener("pointermove", (e) => {
       if (still.matches) return;
       for (const ribbon of ribbons) {
         const r = ribbon.getBoundingClientRect();
         if (!r.width) continue;
+        const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        eyesOf.get(ribbon).target = Math.max(0, Math.min(1, (520 - dist) / 440));
+        if (!easing) { easing = true; requestAnimationFrame(ease); }
         let x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 380));
         let y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 700));
         const len = Math.hypot(x, y);
