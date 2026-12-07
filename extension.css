@@ -1,0 +1,76 @@
+/* ---------- dabanks.dev/extension.html: Dabanks for X ---------- */
+.ex-hero { position: relative; padding-top: 0; }
+.ex-hero .topbar { position: relative; margin: 0 calc(-1 * clamp(16px, 4vw, 64px)); }
+.topbar .links { display: flex; gap: 22px; font-size: 14.5px; color: var(--ink-2); }
+.topbar .links a { text-decoration: none; }
+.topbar .links a:hover { color: var(--ink); }
+.ex-head { display: grid; justify-items: center; gap: 22px; text-align: center; padding: clamp(40px, 6vw, 88px) 0 clamp(40px, 5vw, 72px); }
+.ex-kicker { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 9px; border-radius: 15px; background: var(--tray); color: var(--ink-2); font-size: 13.5px; }
+.ex-kicker .mark { width: 16px; height: 16px; color: var(--ink); }
+.ex-head > p:not(.ex-kicker, .ex-fine) { max-width: 46ch; font-size: 18px; color: var(--ink-2); text-wrap: balance; }
+.ex-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ex-acts .pill { transition: background 0.15s, opacity 0.15s, transform 0.16s ease-out; }
+.ex-acts .pill:active { transform: scale(0.97); }
+.ex-fine { margin-top: -8px; font-size: 13px; color: var(--ink-3); }
+
+/* the demo, on one of Dams's backdrops */
+.ex-demo {
+  position: relative; display: grid; justify-items: center; padding: 96px 20px 64px; border-radius: clamp(20px, 2.2vw, 30px);
+  background: url("walls/wall-4.jpg") center / cover; overflow: hidden; isolation: isolate;
+}
+.ex-notch { position: absolute; z-index: 2; top: 0; left: 50%; translate: -50% 0; width: 150px; height: 30px; transition: width 0.5s var(--glide), height 0.5s var(--glide); }
+.ex-notch::before, .ex-notch::after { content: ""; position: absolute; top: 0; width: 10px; height: 10px; background: radial-gradient(circle at 0 100%, transparent 9.5px, #000 10px); }
+.ex-notch::before { right: 100%; }
+.ex-notch::after { left: 100%; scale: -1 1; }
+.ex-notch-in { display: flex; align-items: center; gap: 12px; height: 100%; padding: 0 16px; overflow: hidden; background: #000; border-radius: 0 0 16px 16px; color: #fff; }
+.ex-notch.open { width: 320px; height: 74px; }
+.ex-notch.open .ex-notch-in { border-radius: 0 0 24px 24px; }
+.ex-thumb { width: 64px; height: 44px; flex: none; margin-top: 12px; border-radius: 7px; object-fit: cover; opacity: 0; transition: opacity 0.2s; }
+.ex-saved { display: grid; gap: 2px; margin-top: 12px; font-size: 13px; line-height: 1.25; opacity: 0; transition: opacity 0.25s 0.1s; white-space: nowrap; }
+.ex-saved span { color: rgb(255 255 255 / 0.55); }
+.ex-notch.landed .ex-thumb, .ex-notch.landed .ex-saved { opacity: 1; }
+
+.ex-post {
+  display: grid; gap: 12px; width: min(480px, 100%); padding: 16px 18px 10px; border-radius: 18px; background: #0f1012; color: #e9e9ea;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 60px -20px rgb(0 0 0 / 0.55); text-align: left;
+}
+.ex-post header { display: flex; align-items: center; gap: 10px; }
+.ex-post header img { width: 36px; height: 36px; border-radius: 50%; }
+.ex-post header span { display: grid; line-height: 1.25; font-size: 14.5px; }
+.ex-post header small { color: #7d7f84; font-size: 13.5px; }
+.ex-post > p { font-size: 15px; line-height: 1.45; }
+.ex-media { overflow: hidden; border-radius: 14px; aspect-ratio: 2048 / 1525; background: #1e2023; }
+.ex-media img, .ex-fly img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ex-post footer { display: flex; justify-content: space-between; padding: 0 6px; color: #7d7f84; }
+.ex-post footer i, .ex-bm { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
+.ex-post svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ex-bm { color: #e9e9ea; transition: background 0.15s, color 0.15s, transform 0.16s ease-out; }
+.ex-bm:hover { background: rgb(255 255 255 / 0.08); }
+.ex-bm:active { transform: scale(0.9); }
+.ex-bm[aria-pressed="true"] svg { fill: currentColor; animation: bm-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes bm-pop { from { transform: scale(0.6); } }
+.ex-fly { position: absolute; z-index: 3; overflow: hidden; border-radius: 14px; pointer-events: none; transform-origin: center;
+  transition: transform 0.56s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s; box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.5); }
+.ex-try { margin-top: 18px; padding: 6px 12px; border-radius: 14px; background: rgb(0 0 0 / 0.35); color: #fff; font-size: 13px; backdrop-filter: blur(8px); transition: opacity 0.3s; }
+.ex-try.gone { opacity: 0; }
+
+/* how it works */
+.ex-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1040px; margin: 0 auto; }
+.ex-three li { display: grid; align-content: start; gap: 10px; padding: 26px 24px; border-radius: 20px; background: var(--tray); }
+.ex-three b { font-size: 17px; }
+.ex-three p { color: var(--ink-2); text-wrap: pretty; }
+
+/* install */
+.ex-steps { display: grid; gap: 10px; max-width: 620px; margin: 0 auto; counter-reset: step; }
+.ex-steps li { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; row-gap: 2px; padding: 18px 20px; border-radius: 18px; background: var(--tray); counter-increment: step; }
+.ex-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--panel); font-family: var(--serif); font-size: 20px; }
+.ex-steps b { font-size: 16.5px; }
+.ex-steps span { color: var(--ink-2); }
+.ex-steps code { padding: 1px 6px; border-radius: 6px; background: var(--panel); font: 14px ui-monospace, "SF Mono", monospace; color: var(--ink); }
+.ex-steps em { font-style: normal; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .ex-three { grid-template-columns: 1fr; }
+  .topbar .links { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ex-notch, .ex-fly, .ex-bm svg { transition: none; animation: none; } }
