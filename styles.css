@@ -75,6 +75,18 @@ main { padding-top: 52px; }
 .hero { display: grid; justify-items: center; text-align: center; padding: clamp(72px, 9vw, 120px) 24px clamp(48px, 5vw, 72px); }
 .app-icon { display: block; width: 168px; height: auto; aspect-ratio: 1; filter: drop-shadow(0 24px 36px rgb(40 30 20 / 0.28)) drop-shadow(0 4px 8px rgb(40 30 20 / 0.12)); }
 .hero .app-icon { animation: arrive 0.9s var(--ease) both; }
+/* Ribbon on the icon: the picture has no eyes, these two follow you, blink, and smile when you click */
+.live { position: relative; padding: 0; container-type: inline-size; cursor: pointer; transition: transform 0.16s var(--ease); -webkit-tap-highlight-color: transparent; }
+.live:active { transform: scale(0.96); }
+.live img { display: block; width: 100%; height: auto; }
+.live:focus-visible { outline-offset: 6px; border-radius: 24%; }
+.eye { position: absolute; left: 28.9%; top: 67%; width: 12cqw; height: 28cqw; border-radius: 99px; translate: -50% -50%; rotate: 9deg;
+  background: radial-gradient(40% 22% at 36% 24%, rgb(255 255 255 / 0.5), transparent 70%), linear-gradient(170deg, #2c2c31, #060607 62%);
+  box-shadow: inset 0 -1.2cqw 1.6cqw rgb(255 255 255 / 0.06), 0 0.3cqw 0.6cqw rgb(255 255 255 / 0.5);
+  transition: height 0.18s var(--ease), border-radius 0.18s var(--ease), background 0.12s, border-width 0.18s; will-change: transform; }
+.eye.r { left: 52.3%; top: 70%; width: 10.3cqw; height: 23.5cqw; }
+.live.happy .eye { height: 11cqw; border: 3.4cqw solid #0c0c0e; border-bottom: 0; border-radius: 99px 99px 0 0; background: transparent; box-shadow: none; }
+.live.happy .eye.r { height: 9.5cqw; border-width: 3cqw; }
 @keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
 .badge { display: inline-flex; align-items: center; gap: 10px; margin: 36px 0 26px; padding: 4px 10px 4px 4px; border-radius: 99px; font-size: 14px; text-decoration: none; color: var(--ink); transition: background 0.15s; }
 .badge:hover { background: var(--tray); }

@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=09240b86";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=9ac87239";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -508,6 +508,59 @@ document.fonts.ready.then(() => new IntersectionObserver(([e], o) => {
     return t;
   }));
   show(0);
+}
+
+// Ribbon on the app icon: its eyes look at the pointer and grow as it comes close, blink now and then,
+// and turn to ^ ^ when you click it.
+{
+  const faces = [...document.querySelectorAll(".live")].map((root) => ({ root, eyes: [...root.querySelectorAll(".eye")], x: 0, y: 0, n: 0.25, tx: 0, ty: 0, tn: 0.25, shut: 1 }));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0;
+  const paint = (f) => {
+    const u = f.root.offsetWidth / 100, sx = (0.9 + 0.75 * f.n) / 1.0875, sy = ((0.97 + 0.3 * f.n) / 1.045) * f.shut;
+    for (const e of f.eyes) e.style.transform = `translate(${(f.x * 4.2 * u).toFixed(2)}px, ${(f.y * 3.2 * u).toFixed(2)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+  };
+  const draw = () => {
+    let moving = false;
+    for (const f of faces) {
+      for (const k of ["x", "y", "n"]) { const d = f[`t${k}`] - f[k]; if (Math.abs(d) > 0.002) { f[k] += d * 0.14; moving = true; } else f[k] = f[`t${k}`]; }
+      paint(f);
+    }
+    frame = moving ? requestAnimationFrame(draw) : 0;
+  };
+  const go = () => { frame ||= requestAnimationFrame(draw); };
+  addEventListener("pointermove", (e) => {
+    if (calm.matches) return;
+    for (const f of faces) {
+      const r = f.root.getBoundingClientRect();
+      if (!r.width || r.bottom < -200 || r.top > innerHeight + 200) continue;
+      const cx = r.left + r.width * 0.4, cy = r.top + r.height * 0.68, dx = e.clientX - cx, dy = e.clientY - cy;
+      let x = Math.max(-1, Math.min(1, dx / 380)), y = Math.max(-1, Math.min(1, dy / 600));
+      const len = Math.hypot(x, y);
+      if (len > 1) { x /= len; y /= len; }
+      Object.assign(f, { tx: x, ty: y, tn: Math.max(0, Math.min(1, (520 - Math.hypot(dx, dy)) / 440)) });
+    }
+    go();
+  }, { passive: true });
+  const blink = () => {
+    if (!calm.matches && !document.hidden) for (const f of faces) {
+      if (f.root.classList.contains("happy")) continue;
+      f.shut = 0.12; paint(f);
+      setTimeout(() => { f.shut = 1; paint(f); }, 120);
+    }
+    setTimeout(blink, 2800 + Math.random() * 3700);
+  };
+  setTimeout(blink, 1800);
+  for (const f of faces) {
+    let t;
+    f.root.addEventListener("click", () => {
+      f.root.classList.add("happy");
+      clearTimeout(t);
+      t = setTimeout(() => f.root.classList.remove("happy"), 1400);
+      if (!calm.matches) f.root.animate([{ transform: "scale(1)" }, { transform: "scale(1.06) rotate(-3deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" });
+    });
+  }
+  go();
 }
 
 // The Mac App Store button: Apple's lookup says whether the app is published yet; until it is, it says "Coming soon".
