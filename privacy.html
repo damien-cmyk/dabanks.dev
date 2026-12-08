@@ -14,11 +14,11 @@
   <main class="page">
     <a class="home" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 5h11a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-8A3.5 3.5 0 0 1 6.5 5zM13.5 5h4v8.5l-2-1.8-2 1.8z"/></svg>Dabanks</a>
     <h1>Privacy</h1>
-    <p class="lead">Dabanks keeps your bank on your Mac. It has no ads, no analytics and no tracking. This page says what leaves your Mac, when, and where it goes.</p>
-    <p class="date">Last updated November 29, 2026</p>
+    <p class="lead">Dabanks keeps your bank on your Mac. It has no ads, no analytics and no tracking. This page says what leaves your Mac or your iPhone, when, and where it goes.</p>
+    <p class="date">Last updated December 9, 2026</p>
 
     <h2>On your Mac</h2>
-    <p>Your captures, videos, links, notes and the descriptions of your refs are stored on your Mac, inside the app. They are not sent to us. Deleting a ref, or the app, deletes them.</p>
+    <p>Your captures, videos, links, notes and the descriptions of your refs are stored on your Mac, inside the app. Without an account they are not sent to us. Deleting a ref, or the app, deletes them.</p>
 
     <h2>Analysis with your Anthropic key</h2>
     <p>To describe a ref, Dabanks sends its image (or frames of its video) and the text of its page to Anthropic's API, with the API key you enter. The request goes from your Mac to Anthropic; we never see it. Anthropic handles it under its own <a href="https://www.anthropic.com/legal/privacy">privacy policy</a> and the terms of your API account.</p>
@@ -33,8 +33,17 @@
       <li>the identifier Google or Apple gives your account, so the same account opens each time;</li>
       <li>the handle shown on what you share, and a secret key kept on your Mac.</li>
     </ul>
-    <p>We use your email for nothing else: no newsletter, no marketing, and we don't sell or share it. Sign-in emails are sent through Resend. Signing in never sends your refs anywhere: they stay on your Mac.</p>
-    <p>Signing out keeps your account. You can delete it from the app (click your account, then Delete my Explorer account): our server forgets your email, your sign-in identifiers, your handle, your photo and everything you shared, and we ask Apple to revoke Dabanks' access if you signed in with Apple.</p>
+    <p>We use your email for nothing else: no newsletter, no marketing, and we don't sell or share it. Sign-in emails are sent through Resend.</p>
+    <p>Signing out keeps your account. You can delete it from the app (click your account, then Delete my Explorer account; on iPhone, Share, then Delete account): our server forgets your email, your sign-in identifiers, your handle, your photo, everything you shared, the copy of your bank and what waits in your inbox, and we ask Apple to revoke Dabanks' access if you signed in with Apple.</p>
+
+    <h2>Dabanks on iPhone</h2>
+    <p>Dabanks on iPhone shows your bank and takes what you share from other apps to your Mac. For that, while you are signed in:</p>
+    <ul>
+      <li>your Mac keeps a copy of your bank on our server: each ref's picture, at a reduced size, and what the bank shows of it (title, summary, tags, patterns, palette, your notes and your verdict). The text of a page and the names of your files stay on your Mac. A ref you delete, on the Mac or the iPhone, leaves the copy;</li>
+      <li>what you share from your iPhone (the picture, the link, the page's title and your note) waits on our server until your Mac takes it into the bank, then it is deleted from the server;</li>
+      <li>to show Ribbon in the Dynamic Island while a share goes to your Mac, iOS gives the app a push key, which our server keeps to start and end that Live Activity through Apple's push service.</li>
+    </ul>
+    <p>None of this is shown to anyone else, and none of it is shared unless you press Share to the Explorer.</p>
 
     <h2>The shared Explorer</h2>
     <p>The Explorer is optional. Nothing reaches it unless you press Share on a ref. When you share, our server stores:</p>
@@ -45,7 +54,7 @@
     </ul>
     <p>Your personal notes, the app a capture came from, the text of a page and the link of a screen are never shared. Your email is never shown to anyone.</p>
     <p>Anyone can see what is shared to the Explorer. You can unshare a ref at any time.</p>
-    <p>Accounts and the Explorer run on Cloudflare, which stores their data for us.</p>
+    <p>Accounts, the copy of your bank, the inbox and the Explorer run on Cloudflare, which stores their data for us.</p>
 
     <h2>Children</h2>
     <p>Dabanks is a tool for designers and is not directed at children.</p>
