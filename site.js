@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=2c5dfde3";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=b95e8203";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -592,147 +592,65 @@ $("try").addEventListener("click", () => {
   });
 }
 
-// ---------- mcp: one conversation, and the plug it depends on ----------
+// ---------- mcp: an agent's window, what it calls and what it opens ----------
 {
   const built = (cls) => { const b = el("div", "built"); b.append(document.querySelector(`#cmp ${cls}`).cloneNode(true)); return b; };
   // what each call answers in the bank, as it really did
   const ASKS = [
-    { name: "Payouts screen", ask: "Design the Payouts screen", calls: [["search_refs", "table filter"], ["get_ref", "2ef4ffd8"], ["search_refs", "kpi chart"], ["get_ref", "d8161c08"], ["search_refs", "selection modal"], ["get_ref", "57795fa1"]],
-      says: "Built on three screens you kept.", out: () => built(".with .po"), alone: "Here is a Payouts dashboard.", bare: () => built(".alone .ge") },
-    { name: "Onboarding like disarto's", ask: "Make our onboarding feel like disarto's", calls: [["list_designers", ""], ["search_refs", "onboarding by @disarto_max"], ["get_ref", "b6d2e961"]], big: true,
-      says: "The checklist folds away, counts progress in segments and grays out what is done. I'll start from that.", alone: "I don't know who that is." },
-    { name: "Command palettes", ask: "Which command palettes did I keep?", calls: [["search_refs", "command palette"], ["get_ref", "2b96f482"], ["get_ref", "9b3c4c37"]], big: true,
-      says: "Five. These two are the closest to ours.", alone: "I can't see what you keep." },
+    { name: "Payouts screen", short: "Payouts", ask: "Design the Payouts screen", calls: [["search_refs", "table filter"], ["get_ref", "2ef4ffd8"], ["search_refs", "kpi chart"], ["get_ref", "d8161c08"], ["search_refs", "selection modal"], ["get_ref", "57795fa1"]],
+      says: "Built on three screens you kept.", out: () => built(".with .po") },
+    { name: "Onboarding like disarto's", short: "Like disarto's", ask: "Make our onboarding feel like disarto's", calls: [["list_designers", ""], ["search_refs", "onboarding by @disarto_max"], ["get_ref", "b6d2e961"]],
+      says: "The checklist folds away, counts progress in segments and grays out what is done. I'll start from that." },
+    { name: "Command palettes", short: "Palettes", ask: "Which command palettes did I keep?", calls: [["search_refs", "command palette"], ["get_ref", "2b96f482"], ["get_ref", "9b3c4c37"]],
+      says: "Five. These two are the closest to ours." },
   ];
-  const panel = $("mcp"), chat = $("chat"), wire = $("wire"), head = $("head");
-  let on = false, now = 0, run = 0, held = false, seen = false;
-  const say = (node) => { chat.append(node); return node; };
-  async function ask(n, quick = still) {
-    const id = ++run, gone = () => id !== run, t = ASKS[n], pause = (ms) => wait(quick ? 0 : ms);
-    now = n;
-    [...$("asks").children].forEach((b, i) => { b.classList.toggle("on", i === n); b.setAttribute("aria-pressed", i === n); });
-    chat.replaceChildren();
-    $("composer").classList.add("typing");
-    for (let i = quick ? t.ask.length : 0; i <= t.ask.length; i++) {
-      $("typed").textContent = t.ask.slice(0, i);
-      await pause(24);
-      if (gone()) return;
-    }
-    $("composer").classList.remove("typing");
-    await pause(500);
+  const log = $("talk"), seen = $("seen"), asks = $("asks");
+  let run = 0, held = false, shown = false, next = -1; // next: the ask the cycle waits to show until the window is back in view
+  async function ask(n) {
+    const id = ++run, gone = () => id !== run, t = ASKS[n], pause = (ms) => wait(still ? 0 : ms);
+    for (const [i, b] of [...asks.children].entries()) { b.classList.toggle("on", i === n); b.setAttribute("aria-pressed", i === n); }
+    log.replaceChildren(el("p", "you", esc(t.ask)));
+    seen.replaceChildren();
+    await pause(600);
     if (gone()) return;
-    if (on) {
-      const step = say(el("p", "step busy", "")), seenRefs = say(el("div", t.big ? "seen big" : "seen"));
-      for (const [tool, arg] of t.calls) {
-        const ref = tool === "get_ref" && REFS[arg];
-        step.innerHTML = `${tool} <span>${esc(ref ? ref.title : arg)}</span>`;
-        await pause(ref ? 650 : 800);
-        if (gone()) return;
-        if (!ref) continue;
-        const got = el("div", "");
-        got.append(thumb({ draw: () => screen(arg) }));
-        got.insertAdjacentHTML("beforeend", byline(arg, PEOPLE[ref.by].name));
-        seenRefs.append(got);
-      }
-      await pause(500);
+    const calls = log.appendChild(el("ul", "calls"));
+    const opened = t.calls.filter(([tool]) => tool === "get_ref").length, small = Boolean(t.out);
+    let refs = null;
+    for (const [tool, arg] of t.calls) {
+      const ref = tool === "get_ref" && REFS[arg];
+      const li = calls.appendChild(el("li", "", `<code>${tool}</code><span>${esc(ref ? ref.title : arg)}</span>`));
+      await pause(ref ? 650 : 800);
       if (gone()) return;
-      step.className = "step";
-      step.textContent = t.says;
-    } else {
-      const step = say(el("p", "step busy", "Nothing to look at"));
-      await pause(1100);
-      if (gone()) return;
-      step.className = "step";
-      step.textContent = t.alone;
+      li.className = "done";
+      if (!ref) continue;
+      if (!refs) { refs = seen.appendChild(el("div", small ? "refs small" : "refs")); refs.style.setProperty("--n", small ? opened : Math.min(opened, 2)); }
+      const got = el("div", "");
+      got.style.setProperty("--r", ref.w / ref.h);
+      got.append(small ? thumb({ draw: () => screen(arg) }) : screen(arg));
+      got.insertAdjacentHTML("beforeend", byline(arg, PEOPLE[ref.by].name));
+      refs.append(got);
     }
-    const out = on ? t.out : t.bare;
-    if (out) say(out());
-    if (quick || held) return;
+    await pause(450);
+    if (gone()) return;
+    log.append(el("p", "says", esc(t.says)));
+    if (t.out) { await pause(350); if (gone()) return; seen.append(t.out()); }
+    if (still || held || small.matches) return; // on a phone the window's height changes with each ask: it moves on only when tapped
     await wait(6500);
-    if (!gone() && !held && seen) ask((n + 1) % ASKS.length);
+    if (gone() || held) return;
+    if (shown) ask((n + 1) % ASKS.length); else next = (n + 1) % ASKS.length;
   }
-
-  // the plug: a spring pulls its head to the socket, or to where it hangs
-  const P = { x: 0, y: 0, vx: 0, vy: 0, r: -90 };
-  let frame = 0, grab = null, moved = false;
-  const spot = (plugged) => {
-    const p = panel.getBoundingClientRect(), c = $("composer").getBoundingClientRect(), x = c.left - p.left, y = c.top - p.top + c.height / 2;
-    return plugged ? { x: x - 10, y, r: -90 } : { x: x - Math.min(96, x - 30), y: y + 58, r: -38 };
-  };
-  const paint = () => {
-    head.style.transform = `translate(${P.x - 22}px, ${P.y - 31}px) rotate(${P.r}deg)`;
-    const a = (P.r * Math.PI) / 180, dx = -Math.sin(a), dy = Math.cos(a), tx = P.x - dx * 29, ty = P.y - dy * 29, y = spot(true).y;
-    $("cord").setAttribute("d", `M-8 ${y} C${tx * 0.5} ${y} ${tx - dx * Math.max(20, tx * 0.4)} ${ty - dy * Math.max(20, tx * 0.4)} ${tx} ${ty}`);
-  };
-  const spring = () => {
-    cancelAnimationFrame(frame);
-    if (still) { Object.assign(P, spot(on)); return paint(); }
-    const step = () => {
-      const to = spot(on);
-      P.vx = (P.vx + (to.x - P.x) * 0.12) * 0.74;
-      P.vy = (P.vy + (to.y - P.y) * 0.12) * 0.74;
-      P.x += P.vx;
-      P.y += P.vy;
-      P.r += (to.r - P.r) * 0.16;
-      paint();
-      if (Math.abs(to.x - P.x) + Math.abs(to.y - P.y) + Math.abs(P.vx) + Math.abs(P.vy) + Math.abs(to.r - P.r) > 0.1) frame = requestAnimationFrame(step);
-    };
-    step();
-  };
-  const plug = (state) => {
-    on = state;
-    panel.classList.toggle("linked", on);
-    head.setAttribute("aria-pressed", on);
-    spring();
-  };
-  const byHand = (state) => { held = true; plug(state); ask(now); };
-  const at = (e) => { const p = panel.getBoundingClientRect(); return [e.clientX - p.left, e.clientY - p.top]; };
-  head.addEventListener("pointerdown", (e) => {
-    if (e.button) return;
-    const [x, y] = at(e);
-    grab = [x - P.x, y - P.y];
-    moved = false;
-    head.setPointerCapture(e.pointerId);
-    cancelAnimationFrame(frame);
-  });
-  head.addEventListener("pointermove", (e) => {
-    if (!grab) return;
-    const [px, py] = at(e), x = px - grab[0], y = py - grab[1], to = spot(true);
-    if (Math.hypot(x - P.x, y - P.y) > 2) moved = true;
-    if (!moved) return;
-    P.x = Math.max(24, Math.min(to.x, x));
-    P.y = Math.max(to.y - 120, Math.min(to.y + 90, y));
-    P.r = -90 + Math.max(-50, Math.min(50, (P.y - to.y) * 0.8));
-    P.vx = P.vy = 0;
-    paint();
-  });
-  head.addEventListener("pointerup", () => {
-    if (!grab) return;
-    grab = null;
-    if (!moved) return;
-    const to = spot(true), near = Math.hypot(to.x - P.x, to.y - P.y) < Math.min(34, to.x / 2);
-    if (near === on) spring(); else byHand(near);
-  });
-  head.addEventListener("pointercancel", () => { grab = null; spring(); });
-  head.addEventListener("click", () => { if (moved) moved = false; else byHand(!on); });
-  new ResizeObserver(() => { Object.assign(P, spot(on)); paint(); }).observe(panel);
-
-  $("asks").append(...ASKS.map((t, n) => {
-    const b = Object.assign(el("button", ""), { type: "button", textContent: t.name });
+  asks.append(...ASKS.map((t, n) => {
+    const b = el("button", "", `<span class="long">${esc(t.name)}</span><span class="short">${esc(t.short)}</span>`);
+    b.type = "button";
     b.addEventListener("click", () => { held = true; ask(n); });
     return b;
   }));
-  plug(false);
-  new IntersectionObserver(async ([e]) => {
-    seen = e.isIntersecting;
-    if (!seen || run) return;
-    run = 1;
-    if (!still) await wait(500);
-    if (held) return;
-    plug(true);
-    if (!still) await wait(900);
-    if (!held) ask(0);
-  }, { threshold: 0.6 }).observe($("composer"));
+  new IntersectionObserver(([e]) => {
+    shown = e.isIntersecting;
+    if (!shown) return;
+    if (!run) ask(0);
+    else if (next >= 0 && !held) { ask(next); next = -1; }
+  }, { threshold: 0.6 }).observe($("ag"));
 }
 
 // ---------- compare ----------

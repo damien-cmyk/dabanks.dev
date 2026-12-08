@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/HedvigLettersSerif-Latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=2c5dfde3">
+  <link rel="stylesheet" href="styles.css?v=b95e8203">
 </head>
 <body>
   <svg width="0" height="0" hidden aria-hidden="true">
@@ -69,13 +69,19 @@
         <h2>Plug your bank into your agent. <span>It looks before it designs.</span></h2>
         <p>Dabanks is an MCP server. Claude, Cursor, or any agent that speaks MCP searches your refs and sees the images.</p>
       </div>
-      <p class="composer" id="composer" aria-hidden="true"><i></i><i></i><span id="typed"></span></p>
-      <div class="asks" id="asks" role="group" aria-label="Ask the agent"></div>
-      <div class="chat" id="chat" aria-live="polite"></div>
-      <div class="wire" id="wire">
-        <svg aria-hidden="true"><path id="cord"/></svg>
-        <button type="button" class="head" id="head" aria-pressed="false" aria-label="Plug Dabanks in"><svg viewBox="0 0 44 62" aria-hidden="true"><path class="pins" d="M15 40v16M29 40v16"/><path class="body" d="M16 2h12a4 4 0 0 1 4 4v6h2a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6h2V6a4 4 0 0 1 4-4z"/></svg></button>
+      <div class="tray">
+        <div class="win ag" id="ag">
+          <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>Your agent</span><span class="link"><i></i>dabanks</span></div>
+          <div class="win-body">
+            <div class="talk">
+              <div class="log" id="talk" aria-live="polite"></div>
+              <p class="field" aria-hidden="true">Ask anything</p>
+            </div>
+            <div class="seen" id="seen"></div>
+          </div>
+        </div>
       </div>
+      <div class="asks" id="asks" role="group" aria-label="Ask the agent"></div>
     </section>
 
     <section class="panel-x cmp" id="agent">
@@ -238,6 +244,6 @@
     <p class="word" aria-hidden="true"><span>dabanks</span></p>
   </footer>
 
-  <script src="site.js?v=2c5dfde3" type="module"></script>
+  <script src="site.js?v=b95e8203" type="module"></script>
 </body>
 </html>
