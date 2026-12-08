@@ -99,8 +99,8 @@ h1 span { color: var(--ink-3); }
 
 /* ---------- the desk: a Mac's screen on a backdrop, with screens to capture ---------- */
 .desk, .step, .last { width: min(var(--max), calc(100% - 2 * var(--gut))); margin-inline: auto; }
-.desk { position: relative; container-type: inline-size; aspect-ratio: 100 / 34; border-radius: clamp(8px, 0.9vw, 12px); overflow: hidden; background: #e9b9a4 url("walls/wall-1.jpg") center / cover; box-shadow: var(--deep); cursor: crosshair; user-select: none; -webkit-user-select: none; scroll-margin-top: 72px; }
-.menubar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 18px; height: 28px; padding: 0 16px; font-size: 13px; color: rgb(40 24 18 / 0.86); background: rgb(255 255 255 / 0.28); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); pointer-events: none; }
+.desk { --open: min(600px, calc(100cqw - 24px)); position: relative; container-type: inline-size; aspect-ratio: 100 / 34; border-radius: clamp(8px, 0.9vw, 12px); overflow: hidden; background: #e9b9a4 url("walls/wall-1.jpg") center / cover; box-shadow: var(--deep); cursor: crosshair; user-select: none; -webkit-user-select: none; scroll-margin-top: 72px; }
+.menubar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 18px; height: 34px; padding: 0 16px; font-size: 13px; color: rgb(40 24 18 / 0.86); background: rgb(255 255 255 / 0.28); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); pointer-events: none; }
 .menubar svg { width: 13px; height: 13px; margin-top: -2px; }
 .menubar b { font-weight: 650; }
 .menubar i { flex: 1; }
@@ -209,12 +209,12 @@ h1 span { color: var(--ink-3); }
 .last .acts { margin-top: 30px; }
 
 /* ---------- the notch, hung from the top edge with its curved shoulders ---------- */
-.notch { transform-origin: 50% 0; position: fixed; z-index: 30; top: 0; left: 50%; translate: -50% 0; width: 236px; height: 34px; color: #fff; transition: width 0.5s var(--ease), height 0.5s var(--ease); }
+.notch { transform-origin: 50% 0; position: absolute; z-index: 30; cursor: default; top: 0; left: 50%; translate: -50% 0; width: 236px; height: 34px; color: #fff; transition: width 0.5s var(--ease), height 0.5s var(--ease); }
 .notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 10px; height: 10px; background: radial-gradient(circle at 0 100%, transparent 9.5px, #000 10px); }
 .notch::before { right: 100%; }
 .notch::after { left: 100%; scale: -1 1; }
 .notch-in { height: 100%; overflow: hidden; background: #000; border-radius: 0 0 14px 14px; transition: border-radius 0.5s var(--ease); }
-.notch:not([data-phase="idle"]) { width: min(600px, calc(100vw - 44px)); }
+.notch:not([data-phase="idle"]) { width: var(--open); }
 .notch:not([data-phase="idle"]) .notch-in { border-radius: 0 0 28px 28px; }
 .notch[data-phase="menu"] { height: 208px; }
 .notch[data-phase="busy"], .notch[data-phase="saved"] { height: 120px; }
@@ -235,7 +235,7 @@ h1 span { color: var(--ink-3); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: #33d966; }
 [data-phase="busy"] .dot { background: #fff; animation: breathe 0.7s ease-in-out infinite alternate; }
 @keyframes breathe { from { opacity: 0.25; } }
-.panel { position: relative; width: min(600px, calc(100vw - 44px)); padding: 12px 20px 0; }
+.panel { position: relative; width: var(--open); padding: 12px 20px 0; }
 [data-phase="idle"] .panel { visibility: hidden; }
 .menu, .result { transition: opacity 0.2s; }
 .notch:not([data-phase="menu"]) .menu { opacity: 0; visibility: hidden; }
@@ -431,7 +431,7 @@ span.face { display: grid; place-items: center; font-size: 10px; }
   .desk > .ref { position: relative; display: block !important; left: 0 !important; top: 0 !important; bottom: auto !important; width: 100% !important; grid-column: 1 / -1; }
   .desk > :is([data-ref="0ab5ac08"], [data-ref="2ef4ffd8"], [data-ref="4b57722e"], [data-ref="8594c7ae"]) { grid-column: auto; }
   .desk > .ref:hover { translate: none; }
-  .menubar span:not(#clock) { display: none; }
+  .menubar span:not(#clock), .menubar b { display: none; }
   .keys li, .keys li + li { padding: 20px 12px 0 0; }
   .keys li:nth-child(even) { padding-left: 14px; }
   .keys kbd { min-width: 28px; height: 28px; margin-right: 4px; font-size: 13.5px; }

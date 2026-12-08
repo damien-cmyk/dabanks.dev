@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=9ac87239";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=59e859ea";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -196,8 +196,8 @@ async function fly(ref, rect, from = desk) {
   document.body.append(shot);
 
   // where the thumbnail will be once the notch is open: the panel never moves, only its frame grows
-  const panel = $("result").getBoundingClientRect(), wide = Math.min(600, innerWidth - 44), n = notch.getBoundingClientRect();
-  const left = innerWidth / 2 - wide / 2 + (panel.left - n.left) + slot.offsetLeft, top = panel.top + slot.offsetTop;
+  const panel = $("result").getBoundingClientRect(), wide = Math.min(600, desk.clientWidth - 24), n = notch.getBoundingClientRect();
+  const left = n.left + n.width / 2 - wide / 2 + (panel.left - n.left) + slot.offsetLeft, top = panel.top + slot.offsetTop;
   const w = Math.min(slot.offsetWidth, (64 * rect.w) / rect.h), k = w / rect.w, h = rect.h * k;
   const dx = left + slot.offsetWidth / 2 - (d.left + rect.x + rect.w / 2), dy = top + slot.offsetHeight / 2 - (d.top + rect.y + rect.h / 2);
   const tilt = Math.max(-7, Math.min(7, dx / 70)), LIFT = 0.17, N = 48;
@@ -232,7 +232,7 @@ const shoot = async (rect, byHand = true, id) => {
 let drag = null, ran = false;
 const here = (e) => { const d = desk.getBoundingClientRect(); return [Math.max(0, Math.min(d.width, e.clientX - d.left)), Math.max(0, Math.min(d.height, e.clientY - d.top))]; };
 desk.addEventListener("pointerdown", (e) => {
-  if (e.button || e.target.closest("a, button") || e.pointerType !== "mouse" || small.matches || working()) return;
+  if (e.button || e.target.closest("a, button") || notch.contains(e.target) || e.pointerType !== "mouse" || small.matches || working()) return;
   ran = true;
   stopDemo();
   drag = here(e);
@@ -464,7 +464,8 @@ document.fonts.ready.then(() => new IntersectionObserver(([e], o) => {
     const label = button.querySelector("span");
     if (label) label.textContent = "Saved";
     const ref = { ...bank.find((r) => r.id === site.id && !r.mine), mine: true };
-    if (still) return void take(ref);
+    const n = notch.getBoundingClientRect();
+    if (still || n.bottom < 0 || n.top > innerHeight) return void take(ref);
     const b = shot.getBoundingClientRect();
     flying = true;
     try {
