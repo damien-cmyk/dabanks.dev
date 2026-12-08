@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=f86b0f19";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=b4ab3cc0";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -552,6 +552,16 @@ document.fonts.ready.then(() => new IntersectionObserver(([e], o) => {
     setTimeout(blink, 2800 + Math.random() * 3700);
   };
   setTimeout(blink, 1800);
+  // the opening: Ribbon arrives with its eyes shut, opens them once it has landed, then smiles hello
+  const hello = faces.find((f) => f.root.closest(".hero"));
+  if (hello && !calm.matches) {
+    hello.shut = 0.12; paint(hello);
+    setTimeout(() => { hello.shut = 1; paint(hello); }, 700);
+    setTimeout(() => {
+      hello.root.classList.add("happy");
+      setTimeout(() => hello.root.classList.remove("happy"), 1000);
+    }, 1350);
+  }
   for (const f of faces) {
     let t;
     f.root.addEventListener("click", () => {
