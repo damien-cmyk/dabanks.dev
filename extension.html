@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dabanks for Chrome · Dabanks</title>
   <meta name="description" content="Bookmark a post on X, save a pin on Pinterest or a shot on Dribbble, and it lands in your Dabanks bank: the picture, the designer, the patterns.">
-  <meta name="theme-color" content="#eeeeeb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0c0d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Dabanks for Chrome">
   <meta property="og:description" content="Keep it on X, Pinterest or Dribbble. It lands in your notch.">
   <meta property="og:url" content="https://dabanks.dev/extension.html">
   <link rel="canonical" href="https://dabanks.dev/extension.html">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/HedvigLettersSerif-Latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,23 +20,25 @@
 </head>
 <body>
   <svg width="0" height="0" hidden aria-hidden="true">
-    <symbol id="mark" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.5 5h11a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-8A3.5 3.5 0 0 1 6.5 5zM13.5 5h4v8.5l-2-1.8-2 1.8z"/></symbol>
     <symbol id="bm" viewBox="0 0 24 24"><path d="M6.5 4.5h11v15.2l-5.5-3.9-5.5 3.9z"/></symbol>
   </svg>
 
+  <nav class="topbar">
+    <a class="brand" href="/"><img src="icon-192.png" alt="" width="26" height="26">Dabanks</a>
+    <span class="links"><a href="/">Home</a><a href="#install">Install</a><a href="privacy.html">Privacy</a></span>
+    <a class="pill small" href="downloads/dabanks-for-chrome.zip" download>Download</a>
+  </nav>
+
   <main>
-    <section class="panel-x ex-hero">
-      <nav class="topbar">
-        <a class="brand" href="/"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg>Dabanks</a>
-        <span class="links"><a href="/">Home</a><a href="#install">Install</a><a href="privacy.html">Privacy</a></span>
-      </nav>
+    <section class="ex-hero">
       <header class="ex-head">
-        <p class="ex-kicker"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg>Dabanks for Chrome · X, Pinterest, Dribbble</p>
-        <h1>Keep it where you find it. <span>It lands in your notch.</span></h1>
+        <img class="app-icon" src="icon-512.png" alt="" width="120" height="120">
+        <p class="ex-kicker">Dabanks for Chrome · X, Pinterest, Dribbble</p>
+        <h1>Keep it where you find it,<br> <span>it lands in your notch</span></h1>
         <p>A post you bookmark on X, a pin you save on Pinterest, a shot you save on Dribbble: it goes into your bank with its designer and its patterns. Your agent can design from it a minute later.</p>
         <div class="ex-acts">
-          <a class="pill solid" href="downloads/dabanks-for-chrome.zip" download>Download for Chrome</a>
-          <a class="pill" href="#install">How to install</a>
+          <a class="pill solid big" href="downloads/dabanks-for-chrome.zip" download>Download for Chrome</a>
+          <a class="pill big" href="#install">How to install</a>
         </div>
         <p class="ex-fine">Chrome, Brave, Arc and Edge · Needs Dabanks on your Mac</p>
       </header>
@@ -65,9 +67,10 @@
       </div>
     </section>
 
-    <section class="panel-x ex-how">
-      <div class="title">
-        <h2>Nothing to sort. <span>You already save what you love.</span></h2>
+    <section class="step ex-how">
+      <div class="step-head">
+        <p class="num">(1)</p>
+        <h2>Nothing to sort, you already save what you love</h2>
       </div>
       <ul class="ex-three">
         <li><b>Save, and it's banked</b><p>Bookmark on X, Save on Pinterest, Save shot on Dribbble. The picture comes in, the designer is credited, and Claude names the screen and its patterns.</p></li>
@@ -76,9 +79,10 @@
       </ul>
     </section>
 
-    <section class="panel-x ex-install" id="install">
-      <div class="title">
-        <h2>Install it. <span>Four steps, a minute.</span></h2>
+    <section class="step ex-install" id="install">
+      <div class="step-head">
+        <p class="num">(2)</p>
+        <h2>Install it in four steps, a minute</h2>
         <p>It isn't on the Chrome Web Store yet: Chrome installs it from the folder you download.</p>
       </div>
       <ol class="ex-steps">

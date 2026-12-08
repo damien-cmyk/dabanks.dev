@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=b95e8203";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=09240b86";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -86,121 +86,9 @@ function bankIt(ref) {
     mine += 1;
     $("tally").textContent = mine === 1 ? "You banked 1 screen while you were here." : `You banked ${mine} screens while you were here.`;
   }
-  paintGrid(ref);
   paintRecent();
 }
 const paintRecent = () => $("recent").replaceChildren(...bank.slice(0, 4).map(thumb));
-
-// ---------- find ----------
-let whole = false, found = [];
-function paintGrid(fresh) {
-  const typed = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
-  found = bank.filter((r) => typed.every((w) => r.text.includes(w)));
-  const draw = () => {
-    const some = typed.length || whole ? found : found.slice(0, 12);
-    $("grid").replaceChildren(...(found.length ? some.map((r) => {
-      const f = el("figure", r === fresh ? "card new" : "card");
-      const frame = Object.assign(el("button", "card-in"), { type: "button", ariaLabel: `Open ${r.title}` }), shot = r.draw();
-      frame.addEventListener("click", () => openRef(r));
-      fitIn(shot, 204);
-      frame.append(shot);
-      if (r.id && moves(r.id)) {
-        f.addEventListener("pointerenter", () => play(shot, r.id));
-        f.addEventListener("pointerleave", () => { shot.querySelector("video").pause(); shot.querySelector("video").remove(); });
-      }
-      f.append(frame, el("figcaption", "", `<b>${esc(r.title)}</b>${r.id ? byline(r.id) : `<span class="by">${esc(r.tags.slice(0, 3).join(", "))}</span>`}`));
-      return f;
-    }) : [el("p", "none", "Nothing like that in the bank yet.")]));
-    if (some.length < found.length) {
-      const more = Object.assign(el("button", "pill more"), { type: "button", textContent: `Show all ${found.length}` });
-      more.addEventListener("click", () => { whole = true; paintGrid(); });
-      $("grid").append(more);
-    }
-    $("count").textContent = typed.length ? `${found.length} of ${bank.length}` : `${bank.length} refs`;
-  };
-  if (!fresh && !still && document.startViewTransition && typed.length) document.startViewTransition(draw); else draw();
-}
-const search = (word) => {
-  $("q").value = word;
-  markTries();
-  paintGrid();
-};
-const markTries = () => { for (const b of $("tries").children) b.classList.toggle("on", b.textContent === $("q").value); };
-$("tries").append(...["table", "command palette", "mobile app", "badge", "dark", "file upload"].map((word) => {
-  const b = Object.assign(el("button", ""), { type: "button", textContent: word });
-  b.addEventListener("click", () => search($("q").value === word ? "" : word));
-  return b;
-}));
-$("q").addEventListener("input", () => { markTries(); paintGrid(); });
-
-// ---------- a ref, opened: the whole picture and what the bank knows of it ----------
-let opened = 0;
-function openRef(r) {
-  opened = Math.max(0, found.indexOf(r));
-  fillRef();
-  if (!$("ref").open) $("ref").showModal();
-  $("ref-close").focus();
-}
-const KINDS = { screen: "Screen", ui_lib: "UI library", tool: "Design tool", skill: "Skill" };
-const show = (node, on) => { node.closest("div, section").hidden = !on; };
-function fillRef() {
-  const r = found[opened], R = r.id && REFS[r.id], shot = r.draw(), [w, h] = shot.style.aspectRatio.split("/").map(Number);
-  shot.style.setProperty("--r", w / h);
-  $("ref-media").replaceChildren(shot);
-  if (r.id && moves(r.id)) play(shot, r.id);
-  $("ref-title").textContent = r.title;
-  $("ref-kind").textContent = $("ref-type").textContent = KINDS[R?.kind] ?? "Screen";
-  for (const id of ["ref-link", "ref-url", "ref-open"]) { $(id).hidden = !R; if (R) $(id).href = R.url; }
-  $("ref-link").innerHTML = R ? `x.com <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg>` : "";
-  $("ref-url").textContent = R?.url ?? "";
-  show($("ref-url"), !!R);
-  if (R) {
-    $("ref-by").href = `https://x.com/${R.by}`;
-    $("ref-by").innerHTML = `${face(R.by)}<span>${esc(PEOPLE[R.by].name)}</span>`;
-  }
-  show($("ref-by"), !!R);
-  $("ref-product").textContent = R?.product ?? "";
-  show($("ref-product"), !!R?.product);
-  $("ref-summary").textContent = R?.summary ?? "";
-  show($("ref-summary"), !!R?.summary);
-  $("ref-use").textContent = R?.use ?? "";
-  show($("ref-use"), !!R?.use);
-  // where the bank knows where each pattern sits, pointing at it shows the spot, as in the window above
-  const parts = R?.parts ?? [], lens = parts.length ? el("i", "lens") : null;
-  if (lens) shot.append(lens);
-  const aim = (n) => {
-    const part = parts[n];
-    lens.classList.toggle("on", !!part);
-    if (part) ["left", "top", "width", "height"].forEach((k, i) => { lens.style[k] = `${part[i + 2]}%`; });
-    [...$("ref-patterns").children].forEach((b, i) => b.classList.toggle("on", i === n));
-  };
-  $("ref-patterns").replaceChildren(...(parts.length ? parts.map(([p]) => p) : R?.patterns ?? []).map((p, n) => {
-    const b = Object.assign(el(parts.length ? "button" : "span", "tag"), { textContent: p[0].toUpperCase() + p.slice(1) });
-    if (parts.length) {
-      b.type = "button";
-      for (const on of ["pointerenter", "focus", "click"]) b.addEventListener(on, () => aim(n));
-      for (const off of ["pointerleave", "blur"]) b.addEventListener(off, () => aim(-1));
-    }
-    return b;
-  }));
-  show($("ref-patterns"), $("ref-patterns").children.length > 0);
-  $("ref-tags").replaceChildren(...r.tags.filter((t) => !["ui", "ux", "minimal", "saas", "web app"].includes(t)).map((t) => Object.assign(el("span", "tag"), { textContent: t })));
-  show($("ref-tags"), $("ref-tags").children.length > 0);
-  $("ref-swatches").replaceChildren(...(R?.palette ?? []).map((c) => Object.assign(el("i", ""), { style: `background:${c}`, title: c })));
-  show($("ref-swatches"), !!R?.palette?.length);
-  $("ref").querySelector(".d-body").scrollTop = 0;
-}
-const step = (by) => { opened = (opened + by + found.length) % found.length; fillRef(); };
-$("ref-prev").addEventListener("click", () => step(-1));
-$("ref-next").addEventListener("click", () => step(1));
-$("ref-close").addEventListener("click", () => $("ref").close());
-$("ref").addEventListener("click", (e) => { if (e.target === $("ref")) $("ref").close(); });
-$("ref").addEventListener("keydown", (e) => {
-  if (e.target.closest("input, textarea")) return;
-  if (e.key === "ArrowLeft") step(-1);
-  if (e.key === "ArrowRight") step(1);
-});
-$("ref").addEventListener("close", () => $("ref-media").querySelector("video")?.pause());
 
 // ---------- notch ----------
 let timer;
@@ -249,7 +137,7 @@ notch.querySelector(".tiles").addEventListener("click", (e) => {
   const what = e.target.closest("button")?.dataset.do;
   if (!what || working()) return;
   document.activeElement.blur();
-  if (what === "capture") { scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); return void setTimeout(demo, scrollY > 80 ? 700 : 100); }
+  if (what === "capture") return void toDesk(demo);
   take({ ...bank.find((r) => r.id === what && !r.mine), mine: true });
 });
 
@@ -295,9 +183,9 @@ async function capture(rect, byHand, id) {
 
 const ease = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 /** The capture lifts off, bends toward the notch, and lands exactly where its thumbnail is. */
-async function fly(ref, rect) {
+async function fly(ref, rect, from = desk) {
   clearTimeout(timer);
-  const d = desk.getBoundingClientRect(), shot = ref.draw(), slot = present(ref);
+  const d = from.getBoundingClientRect(), shot = ref.draw(), slot = present(ref);
   tell("Reading the screen", "Naming its patterns");
   shot.classList.add("fly");
   shot.style.setProperty("--k", 1);
@@ -421,133 +309,44 @@ async function demo() {
   shoot({ x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] }, false);
 }
 
-$("try").addEventListener("click", () => {
+/** Brings the desk into view, then runs what was asked once it is there. */
+const toDesk = (then) => {
+  const top = desk.getBoundingClientRect().top + scrollY - Math.max(64, (innerHeight - desk.offsetHeight) / 2);
+  const far = Math.abs(scrollY - top) > 80;
+  if (far) scrollTo({ top, behavior: still ? "auto" : "smooth" });
+  setTimeout(then, far ? 700 : 60);
+};
+$("try").addEventListener("click", () => toDesk(() => {
   if (!small.matches && !still) return void demo();
   takeScreen(desk.querySelector('[data-ref="5c3268de"] .s'));
-});
+}));
 
-// ---------- read ----------
+// ---------- designers: pick someone, their screens fall into a masonry ----------
 {
-  const ids = ["2ef4ffd8", "d8161c08", "0ab5ac08", "57795fa1", "fe6be0ce"], stage = $("stage"), scene = $("scene");
-  // Two soft lights and a ground, taken from the capture itself.
-  const LIGHT = { "2ef4ffd8": ["#bfe3c4", "#f6c7bd", "#7fae8a"], d8161c08: ["#fbbf6a", "#e2552b", "#f0903f"], "0ab5ac08": ["#4a4d52", "#2c2e31", "#17181a"], "57795fa1": ["#e9e4d8", "#8fd0b6", "#bdb9ae"], fe6be0ce: ["#b9dbf5", "#f7c79a", "#7fb0d8"] };
-  const LABEL = { "2ef4ffd8": "Invoices", d8161c08: "Warehouse", "0ab5ac08": "Activity", "57795fa1": "Repositories", fe6be0ce: "Agents" };
-  let cycle, at = -1, now = ids[0], held = false, lens;
-  const focus = (n) => {
-    const r = REFS[now], part = r.parts[n];
-    lens.classList.toggle("on", !!part);
-    if (part) ["left", "top", "width", "height"].forEach((k, i) => { lens.style[k] = `${part[i + 2]}%`; });
-    [...$("patterns").children].forEach((li, i) => li.firstChild.classList.toggle("on", !part || i === n));
-    $("components").textContent = part ? part[1] : r.tags.filter((t) => !["ui", "ux", "minimal", "saas"].includes(t)).slice(0, 5).join(", ");
-  };
-  const show = (id) => {
-    now = id;
-    at = -1;
-    const r = REFS[id], s = screen(id);
-    fitIn(s, 460);
-    lens = el("i", "lens");
-    s.append(lens);
-    stage.replaceChildren(s);
-    if (!still) s.animate([{ opacity: 0, transform: "scale(0.97)" }, {}], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
-    ["--a", "--b", "--c"].forEach((v, i) => scene.style.setProperty(v, LIGHT[id][i]));
-    $("read-title").textContent = r.title;
-    $("read-by").innerHTML = byline(id);
-    $("read-use").textContent = r.use;
-    $("swatches").replaceChildren(...r.palette.map((c) => Object.assign(el("i", ""), { style: `background:${c}`, title: c })));
-    $("patterns").replaceChildren(...r.parts.map(([pattern], n) => {
-      const li = el("li", ""), b = Object.assign(el("button", ""), { type: "button", textContent: pattern });
-      for (const on of ["pointerenter", "focus", "click"]) b.addEventListener(on, () => { held = true; focus(n); });
-      li.append(b);
-      return li;
-    }));
-    for (const b of $("tabs").children) { b.classList.toggle("on", b.dataset.id === id); b.setAttribute("aria-pressed", b.dataset.id === id); }
-    focus(-1);
-  };
-  $("tabs").append(...ids.map((id) => {
-    const b = Object.assign(el("button", ""), { type: "button", textContent: LABEL[id] });
-    b.dataset.id = id;
-    b.addEventListener("click", () => { held = true; show(id); });
-    return b;
-  }));
-  show(now);
-  const tick = () => {
-    if (held) return;
-    at += 1;
-    if (at < REFS[now].parts.length) focus(at); else show(ids[(ids.indexOf(now) + 1) % ids.length]);
-  };
-  new IntersectionObserver(([e]) => {
-    clearInterval(cycle);
-    if (e.isIntersecting && !still) cycle = setInterval(tick, 1800);
-  }, { threshold: 0.5 }).observe(scene);
-}
-
-// ---------- designers: a deck that follows the pointer, and pages the way the list runs ----------
-{
-  const list = $("who-list"), deck = $("deck"), stage = $("who-stage");
-  let cards = [], at = 1, vel = 0, goal = 1, frame = 0, front = -1, who = -1, near = false;
-  const place = () => {
-    let moving = false;
-    vel = (vel + (goal - at) * 0.09) * 0.76;
-    at += vel;
-    if (still) at = goal;
-    if (Math.abs(goal - at) + Math.abs(vel) > 0.001) moving = true;
-    const now = performance.now();
-    cards.forEach((c, i) => {
-      if (now > c.from) {
-        c.vy = (c.vy + (0 - c.y) * 0.1) * 0.75;
-        c.y += c.vy;
-      }
-      if (still) c.y = 0;
-      if (Math.abs(c.y) + Math.abs(c.vy) > 0.002) moving = true;
-      const d = i - at, far = Math.min(2, Math.abs(d));
-      c.node.style.transform = `translate(-50%, -50%) translate(${d * 44}%, ${c.y * 46}%) scale(${1 - far * 0.14})`;
-      c.node.style.zIndex = 20 - Math.round(far * 8);
-      c.node.style.opacity = Math.max(0, 1 - Math.abs(c.y) * 1.15);
-      c.node.style.setProperty("--dim", Math.min(1, far));
-    });
-    const lead = Math.round(Math.max(0, Math.min(cards.length - 1, at)));
-    if (lead !== front) { front = lead; lend(); }
-    frame = moving ? requestAnimationFrame(place) : 0;
-  };
-  const go = () => { frame ||= requestAnimationFrame(place); };
-  /** The card in front plays, and gives its title. */
-  const lend = () => {
-    cards.forEach((c, i) => {
-      if (i === front && near && moves(c.id)) play(c.shot, c.id);
-      else c.shot.querySelector("video")?.pause();
-    });
-    const t = stage.querySelector(".who-title");
-    if (!t || t.textContent === REFS[cards[front].id].title) return;
-    t.textContent = REFS[cards[front].id].title;
-    if (!still) t.animate([{ opacity: 0 }, {}], { duration: 300 });
+  const list = $("who-list"), wall = $("wall");
+  let who = -1, near = false;
+  const tiles = () => [...wall.children];
+  /** Clips play while the pointer is on them, only when the wall is in view. */
+  const hover = (a, id, shot) => {
+    if (!moves(id)) return;
+    a.addEventListener("pointerenter", () => near && play(shot, id));
+    a.addEventListener("pointerleave", () => shot.querySelector("video")?.pause());
   };
   const show = (n) => {
     if (n === who) return;
-    const d = FEATURED[n], dir = who < 0 ? 0 : n > who ? 1 : -1, name = PEOPLE[d.handle].name;
+    const d = FEATURED[n], name = PEOPLE[d.handle].name, first = who < 0;
+    who = n;
     [...list.children].forEach((b, i) => { b.classList.toggle("on", i === n); b.setAttribute("aria-pressed", i === n); });
     mark(n);
-    if (dir && !still) {
-      const old = el("div", "leaving");
-      old.append(...cards.map((c) => c.node));
-      old.querySelectorAll("video").forEach((v) => v.pause());
-      deck.before(old);
-      old.animate([{}, { transform: `translateY(${dir * -110}px) scale(0.94)`, opacity: 0 }], { duration: 300, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }).finished.then(() => old.remove());
-    }
-    who = n;
-    cards = [d.refs[1], d.refs[0], d.refs[2]].filter(Boolean).map((id, i) => {
-      const a = Object.assign(el("a", ""), { href: REFS[id].url, target: "_blank", rel: "noopener", draggable: false }), shot = screen(id);
-      shot.append(el("i", "dim"));
-      a.append(shot);
-      a.addEventListener("focus", () => { if (a.matches(":focus-visible")) { goal = i; go(); } });
-      return { id, node: a, shot, y: dir, vy: 0, from: performance.now() + [130, 60, 190][i] };
-    });
-    at = goal = 1;
-    vel = 0;
-    front = -1;
-    deck.replaceChildren(...cards.map((c) => c.node));
     $("who-id").innerHTML = `${face(d.handle)}<div><b>${esc(name)}</b><span>${d.count} refs, stands out for ${esc(d.traits.slice(0, 2).join(", "))} and ${esc(d.traits[2])}</span></div><a class="pill" href="https://x.com/${d.handle}" target="_blank" rel="noopener">@${d.handle}</a>`;
-    if (dir && !still) [...$("who-id").children].forEach((c, i) => c.animate([{ opacity: 0, transform: `translateY(${dir * 16}px)` }, {}], { duration: 520, delay: 90 + i * 50, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
-    place();
+    wall.replaceChildren(...d.refs.map((id, i) => {
+      const r = REFS[id], a = Object.assign(el("a", "tile"), { href: r.url, target: "_blank", rel: "noopener", draggable: false }), shot = screen(id);
+      a.append(shot, el("span", "", esc(r.title)));
+      a.setAttribute("aria-label", `${r.title}, by ${name}, on X`);
+      hover(a, id, shot);
+      if (!still && !first) a.animate([{ opacity: 0, transform: "translateY(12px) scale(0.98)" }, {}], { duration: 420, delay: i * 45, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" });
+      return a;
+    }));
   };
   /** The highlight slides from one name to the other. */
   const mark = (n) => {
@@ -555,41 +354,14 @@ $("try").addEventListener("click", () => {
     for (const [k, v] of [["x", b.offsetLeft], ["y", b.offsetTop], ["w", b.offsetWidth], ["h", b.offsetHeight]]) list.style.setProperty(`--${k}`, `${v}px`);
   };
   list.append(...FEATURED.map((d, n) => {
-    const b = el("button", "", `${face(d.handle)}<div><b>${esc(PEOPLE[d.handle].name)}</b><span>${esc(d.traits.join(", "))}</span></div><i>${d.count}</i>`);
+    const b = el("button", "", `${face(d.handle)}<b>${esc(PEOPLE[d.handle].name)}</b><i>${d.count}</i>`);
     b.type = "button";
     b.addEventListener("click", () => show(n));
     return b;
   }));
-  stage.prepend(Object.assign(el("p", "who-title"), { ariaHidden: "true" }));
   show(0);
   new ResizeObserver(() => mark(who)).observe(list);
-  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (cards.length) lend(); }, { threshold: 0.3 }).observe(stage);
-
-  // no hover: a click brings a card forward, a finger drags the deck
-  let hold = null, slid = false;
-  const last = () => cards.length - 1;
-  deck.addEventListener("pointermove", (e) => {
-    if (hold) {
-      const d = hold.x - e.clientX;
-      if (Math.abs(d) > 6) slid = true;
-      goal = Math.max(-0.3, Math.min(last() + 0.3, hold.at + d / 220));
-      return go();
-    }
-  });
-  deck.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { hold = { x: e.clientX, at: goal }; slid = false; } });
-  for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => {
-    if (!hold) return;
-    hold = null;
-    goal = Math.max(0, Math.min(last(), Math.round(goal)));
-    go();
-  });
-  // a card on the side comes to the front first, the one in front opens its post
-  deck.addEventListener("click", (e) => {
-    const i = cards.findIndex((c) => c.node.contains(e.target));
-    if (slid || (i >= 0 && i !== front)) e.preventDefault();
-    if (!slid && i >= 0 && i !== front) { goal = i; go(); }
-    slid = false;
-  });
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (!near) for (const t of tiles()) t.querySelector("video")?.pause(); }, { threshold: 0.1 }).observe(wall);
 }
 
 // ---------- mcp: an agent's window, what it calls and what it opens ----------
@@ -653,77 +425,105 @@ $("try").addEventListener("click", () => {
   }, { threshold: 0.6 }).observe($("ag"));
 }
 
-// ---------- compare ----------
-{
-  const cmp = $("cmp"), split = $("split"), seg = [...document.querySelectorAll(".seg button")];
-  let anim = 0;
-  const set = (x) => {
-    cmp.style.setProperty("--x", x);
-    split.value = x;
-    for (const b of seg) { const on = +b.dataset.x === 100 ? x >= 50 : x < 50; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
-  };
-  const glide = (to, ms = 900) => {
-    const id = ++anim, from = +split.value, t0 = performance.now();
-    if (still) return set(to);
-    const step = (t) => {
-      if (id !== anim) return;
-      const u = Math.min(1, (t - t0) / ms), k = u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
-      set(from + (to - from) * k);
-      if (u < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  split.step = "any";
-  split.addEventListener("input", () => { anim += 1; set(+split.value); });
-  for (const b of seg) b.addEventListener("click", () => glide(+b.dataset.x));
-  set(100);
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => +split.value === 100 && glide(36, 1600), 900); } }, { threshold: 0.5 }).observe(cmp);
-}
-
-// ---------- keys ----------
-{
-  const SAYS = { 6: "Draw around what you like. Dabanks keeps it.", 7: "Record a motion worth keeping.", 8: "Keep the page you're on, whole.", 9: "Paste a post. Its picture, clip and words come along." };
-  const pad = [...document.querySelectorAll("button.key")];
-  let run = 0;
-  const say = async (n) => {
-    const r = ++run, text = SAYS[n], out = $("key-text");
-    for (const b of pad) { b.classList.toggle("on", b.dataset.key === n); b.setAttribute("aria-pressed", b.dataset.key === n); }
-    out.setAttribute("aria-label", text);
-    const write = (i) => out.replaceChildren(text.slice(0, i), Object.assign(el("span", ""), { textContent: text.slice(i) }));
-    if (still) return write(text.length);
-    for (let i = 0; i <= text.length; i++) {
-      if (r !== run) return;
-      write(i);
-      await wait(22);
-    }
-  };
-  for (const b of pad) b.addEventListener("click", () => say(b.dataset.key));
-  addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches("input") || !SAYS[e.key]) return;
-    const b = $("keys").getBoundingClientRect();
-    if (b.top < innerHeight && b.bottom > 0) say(e.key);
-  });
-  $("key-text").append(Object.assign(el("span", ""), { textContent: SAYS[6] }));
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); run || say("6"); } }, { threshold: 0.5 }).observe($("keys"));
-}
-
-paintGrid();
 paintRecent();
 phase("idle");
-document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && !document.hidden) demo(); }, 1100));
+// the first capture plays by itself once the desk is well in view
+document.fonts.ready.then(() => new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return;
+  o.disconnect();
+  setTimeout(() => { if (!ran && !document.hidden) demo(); }, 700);
+}, { threshold: 0.75 }).observe(desk));
+
+// ---------- Chrome: a post saved on a site lands in the bank ----------
+{
+  const ICONS = {
+    x: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.3l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.7 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e60023"/><path fill="#fff" d="M12.3 5C8.3 5 6.3 7.8 6.3 10.2c0 1.4.5 2.7 1.7 3.2.2.1.4 0 .4-.2l.2-.7c.1-.2 0-.3-.1-.5-.4-.4-.6-1-.6-1.8 0-2.3 1.7-4.3 4.5-4.3 2.4 0 3.8 1.5 3.8 3.5 0 2.6-1.2 4.8-2.9 4.8-.9 0-1.6-.8-1.4-1.7.3-1.1.8-2.4.8-3.2 0-.7-.4-1.4-1.2-1.4-1 0-1.7 1-1.7 2.3 0 .8.3 1.4.3 1.4l-1.1 4.6c-.3 1.4 0 3.1 0 3.3 0 .1.2.1.2 0 .1-.1 1.3-1.6 1.7-3.1l.6-2.5c.3.6 1.3 1.1 2.3 1.1 3 0 5-2.7 5-6.3C17.9 7.6 15.6 5 12.3 5z"/></svg>',
+    dr: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2" fill="#ea4c89" stroke="#c32361" stroke-width="1.2"/><path fill="none" stroke="#c32361" stroke-width="1.2" d="M8.2 2.9c3.4 4.4 5.9 10.4 6.9 18.4M2.1 10.5c5.3.3 11.6-.9 16-4.9M4.5 19c3.4-4.6 8.6-6.4 17.2-4.6"/></svg>',
+  };
+  const ACT = {
+    reply: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.5a6.5 6.5 0 0 1 6.5-6.5h1a6.5 6.5 0 0 1 0 13H11l-4 3v-3.6A6.5 6.5 0 0 1 5 11.5z"/></svg>',
+    again: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5V8a2 2 0 0 1 2-2h11l-3-3M19 14.5V16a2 2 0 0 1-2 2H6l3 3"/></svg>',
+    like: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg>',
+  };
+  const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z"/></svg>';
+  const SITES = [
+    { key: "x", name: "X", id: "bb1d07b9", url: (by) => `x.com/${by}/status/1931` },
+    { key: "pin", name: "Pinterest", id: "12bf053c", url: () => "pinterest.com/pin/880453" },
+    { key: "dr", name: "Dribbble", id: "63b3d242", url: (by) => `dribbble.com/shots/2604-${by}` },
+  ];
+  const tabs = document.querySelector(".b-tabs"), page = $("b-page"), url = $("b-url");
+  const kept = new Set();
+  let at = -1;
+  /** Saves the post the way the site does, and the extension sends it on to the notch. */
+  async function keep(site, button, shot) {
+    if (kept.has(site.key) || working()) return;
+    kept.add(site.key);
+    button.classList.add("on");
+    button.setAttribute("aria-pressed", "true");
+    const label = button.querySelector("span");
+    if (label) label.textContent = "Saved";
+    const ref = { ...bank.find((r) => r.id === site.id && !r.mine), mine: true };
+    if (still) return void take(ref);
+    const b = shot.getBoundingClientRect();
+    flying = true;
+    try {
+      await fly(ref, { x: 0, y: 0, w: b.width, h: b.height }, shot);
+    } finally {
+      flying = false;
+    }
+    await take(ref, true);
+  }
+  function show(n) {
+    if (n === at) return;
+    at = n;
+    const site = SITES[n], r = REFS[site.id], who = PEOPLE[r.by], shot = screen(site.id), done = kept.has(site.key);
+    for (const [i, t] of [...tabs.children].entries()) { t.classList.toggle("on", i === n); t.setAttribute("aria-selected", i === n); }
+    url.textContent = site.url(r.by);
+    shot.querySelector("img").loading = "eager";
+    const save = Object.assign(el("button", done ? "keep on" : "keep"), { type: "button" });
+    save.setAttribute("aria-pressed", done);
+    const head = `<a class="who" href="${r.url}" target="_blank" rel="noopener">${face(r.by)}<span><b>${esc(who.name)}</b><small>@${esc(r.by)}</small></span></a>`;
+    const post = el("article", `post ${site.key}`);
+    if (site.key === "x") {
+      save.innerHTML = MARK;
+      save.setAttribute("aria-label", "Bookmark");
+      post.innerHTML = `${head}<p class="text">${esc(r.title.split(" · ").pop())}. Some details I'm proud of in this one.</p><div class="media"></div><div class="acts-x"><span>${ACT.reply}12</span><span>${ACT.again}48</span><span>${ACT.like}1.2K</span></div>`;
+      post.querySelector(".media").append(shot);
+      post.querySelector(".acts-x").append(save);
+    } else {
+      save.innerHTML = `<span>${done ? "Saved" : "Save"}</span>`;
+      post.innerHTML = `<div class="media"></div><div class="side"><div class="bar"></div><h3>${esc(r.title)}</h3>${head}</div>`;
+      post.querySelector(".media").append(shot);
+      post.querySelector(".bar").append(save);
+    }
+    save.addEventListener("click", () => keep(site, save, shot));
+    page.replaceChildren(post);
+  }
+  tabs.append(...SITES.map((site, n) => {
+    const t = el("button", "", `<i>${ICONS[site.key]}</i><span>${site.name}</span>`);
+    t.type = "button";
+    t.setAttribute("role", "tab");
+    t.addEventListener("click", () => show(n));
+    return t;
+  }));
+  show(0);
+}
 
 // The Mac App Store button: Apple's lookup says whether the app is published yet; until it is, it says "Coming soon".
 {
-  const store = document.getElementById("store");
-  if (store) {
+  const stores = [...document.querySelectorAll(".store")];
+  if (stores.length) {
     const back = `dabanksStore${Date.now()}`;
     window[back] = (r) => {
       delete window[back];
       const app = r?.results?.[0];
       if (!app) return;
-      store.classList.remove("soon");
-      store.removeAttribute("aria-disabled");
-      store.href = app.trackViewUrl || store.href;
+      for (const store of stores) {
+        store.classList.remove("soon");
+        store.removeAttribute("aria-disabled");
+        store.href = app.trackViewUrl || store.href;
+      }
     };
     const s = document.createElement("script");
     s.src = `https://itunes.apple.com/lookup?id=6840568569&entity=macSoftware&callback=${back}`;
@@ -793,6 +593,4 @@ document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && 
     };
     setTimeout(blink, 2000);
   }
-  const toggle = document.getElementById("meet-toggle");
-  toggle?.addEventListener("change", () => document.getElementById("ribbon")?.classList.toggle("off", !toggle.checked));
 }
