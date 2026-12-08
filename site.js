@@ -1,6 +1,6 @@
 // The page is its own demo: what the visitor captures is cut out of the page, described, and banked.
 // Everything happens in the tab, nothing is sent anywhere.
-import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=2c5dfde3";
+import { SHOWN, REFS, PEOPLE, FEATURED } from "./bank.js?v=f3401473";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = "") => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -875,6 +875,58 @@ document.fonts.ready.then(() => setTimeout(() => { if (!ran && scrollY < 200 && 
     };
     setTimeout(blink, 2000);
   }
+  turn3d();
   const toggle = document.getElementById("meet-toggle");
   toggle?.addEventListener("change", () => document.getElementById("ribbon")?.classList.toggle("off", !toggle.checked));
+}
+
+/**
+ * Ribbon in 3D: a turn rendered in Blender (design/ribbon3d), frame by frame. Once near the screen it loads,
+ * then turns slowly by itself; a drag turns it by hand, and it goes on by itself a moment after.
+ */
+function turn3d() {
+  const stage = document.getElementById("stage3d"), img = document.getElementById("turn3d");
+  if (!stage || !img) return;
+  const N = 96, src = (i) => `ribbon/turn/${String(i + 1).padStart(2, "0")}.jpg`;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let frames = null, at = 0, held = null, resumeAt = 0, seen = false;
+  const show = (i) => { at = ((Math.round(i) % N) + N) % N; if (frames?.[at]?.complete) img.src = frames[at].src; };
+  const load = () => {
+    if (frames) return;
+    frames = Array.from({ length: N }, (_, i) => { const f = new Image(); f.decoding = "async"; f.src = src(i); return f; });
+    frames[0].onload = () => show(0);
+  };
+  new IntersectionObserver((entries) => {
+    seen = entries.some((e) => e.isIntersecting);
+    if (seen) load();
+  }, { rootMargin: "300px" }).observe(stage);
+  // by itself: a turn in about eight seconds, only on screen and when motion is welcome
+  let last = 0;
+  const tick = (t) => {
+    if (seen && !held && !calm.matches && !document.hidden && t > resumeAt && t - last > 84 && frames?.every((f) => f.complete)) {
+      last = t;
+      show(at + 1);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  // by hand
+  stage.addEventListener("pointerdown", (e) => {
+    load();
+    held = { x: e.clientX, from: at };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add("held", "turned");
+  });
+  stage.addEventListener("pointermove", (e) => { if (held) show(held.from - (e.clientX - held.x) / 7); });
+  const release = () => { held = null; stage.classList.remove("held"); resumeAt = performance.now() + 1600; };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  // the keyboard turns it too
+  stage.tabIndex = 0;
+  stage.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); load();
+    show(at + (e.key === "ArrowRight" ? -3 : 3));
+    stage.classList.add("turned"); resumeAt = performance.now() + 1600;
+  });
 }
